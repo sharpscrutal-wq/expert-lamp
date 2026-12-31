@@ -1,6 +1,6 @@
 --[[
 	Voxel Wars
-	Made with Love FR!! for [🎄  Voxel Wars (place 78884249003161)
+	Made with Love FR!! for [🎄] Voxel Wars (place 78884249003161)
 ]]
 
 local Players = game:GetService("Players")
