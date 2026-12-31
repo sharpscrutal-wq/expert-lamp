@@ -14,7 +14,6 @@ local genv = (type(getgenv) == "function" and getgenv()) or _G
 
 -- Runtime
 
--- Running the script twice replaces the first copy instead of doubling its loops.
 genv.ScriptCreatorUnload = genv.ScriptCreatorUnload or {}
 if genv.ScriptCreatorUnload[SCRIPT_ID] then
 	pcall(genv.ScriptCreatorUnload[SCRIPT_ID])
@@ -46,7 +45,7 @@ local state = {
 	skinList = {},
 }
 
--- Anything passed here stops with the script: connections, instances, threads, functions.
+-- Anything passed here stops with the script connections, instances, threads, functions.
 local function track(item)
 	table.insert(cleanup, item)
 	return item
@@ -75,8 +74,7 @@ local function unload()
 end
 genv.ScriptCreatorUnload[SCRIPT_ID] = unload
 
--- Runs `step` every `interval` seconds while `enabled()` is true. A failing step is
--- reported once and never ends the loop.
+-- Runs `step` every `interval` seconds while `enabled()` is true, A failing step is
 local function loop(interval, enabled, step)
 	return track(task.spawn(function()
 		local reported = false
@@ -93,7 +91,7 @@ local function loop(interval, enabled, step)
 	end))
 end
 
--- Always ask for the character here: it is replaced on every respawn.
+-- Always ask for the character here it is replaced on every respawn
 local function getCharacter()
 	local character = LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -176,7 +174,7 @@ local Pluent
 for _, address in ipairs(PLUENT_SOURCES) do
 	local ok, library = pcall(function()
 		local source = game:HttpGet(address)
-		-- Textbox Font safety on older executors.
+		-- Textbox Font safety on older executors
 		source = string.gsub(source, "f%.Input%.Font,", "Enum.Font.Gotham,")
 		local fn, err = loadstring(source)
 		assert(fn, tostring(err))
@@ -243,7 +241,7 @@ local BLUE = BrickColor.new("Really blue")
 
 local currentTarget = nil -- { player, character, position }
 
--- Teams are TeamColor based here: player.Team is always nil in this game.
+-- Teams are TeamColor based here player.Team is always nil in this game
 local function isEnemy(player)
 	if not player or player == LocalPlayer then return false end
 	local mine, theirs = LocalPlayer.TeamColor, player.TeamColor
@@ -279,8 +277,8 @@ local function aimPartOf(character)
 	return (state.targetHead and head) or root or head
 end
 
--- Target selection (30 Hz). Chooses the enemy closest to the crosshair inside
--- the FOV radius; visibility-checked so walls are skipped when enabled.
+-- Target selection Chooses the enemy closest to the crosshair inside
+-- the FOV radius visibility checked so walls are skipped when enabled
 local function findNearest()
 	currentTarget = nil
 	local character, root = getCharacter()
@@ -309,7 +307,7 @@ local function findNearest()
 		if sd > state.fovRadius or sd >= bestDist then continue end
 
 		if state.visCheck then
-			-- Exclude both characters, so only geometry blocks line of sight.
+			-- Exclude both characters, so only geometry blocks line of sight
 			local visParams = getVisParams(character, ec)
 			if workspace:Raycast(camPos, tpos - camPos, visParams) then continue end
 		end
@@ -321,10 +319,10 @@ end
 
 -- Silent aim, Every weapon family (AR/SMG/DMR/Sniper/LMG/Pistol/
 -- Shotgun) calls GunRecoil:spreadDir(dir, cone, extra) right before its fire
--- remote. We swap the direction toward the target and rotate the camera so
+-- remote We swap the direction toward the target and rotate the camera so
 -- the game's own aimDir (camera LookVector) agrees without that the server
--- rejects the shot. hookfunction patches in place here, so GR.spreadDir must
--- NOT be reassigned afterwards (verified on this executor; restorefunction
+-- rejects the shot, hookfunction patches in place here, so GR.spreadDir must
+-- NOT be reassigned afterwards (verified on this executor restorefunction
 -- works for cleanup)
 local trampoline
 local silentAimOriginal
@@ -360,7 +358,7 @@ local function installSilentAimHook()
 	genv.__vwSilentAimInstalled = true
 end
 
--- Aimbot: hold the right mouse button, smoothly turn toward the target
+-- Aimbot hold the right mouse button, smoothly turn toward the target
 local aimbotDown = false
 track(UserInputService.InputBegan:Connect(function(input, gp)
 	if not gp and input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -549,7 +547,7 @@ track(function()
 end)
 
 -- Loops
-local statRow -- assigned when the Combat tab's Status section is built
+local statRow -- assigned when the Combat tab Status section is built
 
 loop(1 / 30, function() return true end, findNearest)
 loop(1 / 20, function() return true end, function()
